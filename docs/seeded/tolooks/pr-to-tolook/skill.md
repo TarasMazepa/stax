@@ -14,9 +14,17 @@ Older PRs frequently accumulate merge conflicts, touch deprecated APIs, or suffe
 
 Converting a PR into a ToLook preserves:
 1. **The Core Intent**: The underlying problem statement or capability stripped of obsolete implementation details.
-2. **The Prototype Artifacts**: Direct links to the PR, commit SHAs, and branch for future reference.
-3. **The Lessons & Trade-offs**: Why the PR stalled, what worked, and what architectural flaws to avoid next time.
-4. **Actionable Spikes**: Clear candidate options and checklists for when someone returns to the problem with fresh eyes.
+2. **The Direction**: The technical approach worth pursuing (or avoiding) next time.
+3. **The Know-How**: Non-obvious insights discovered while building the prototype—constraints, gotchas, and design tensions that are not evident from reading the code.
+4. **A Pointer Back**: A link to the PR and branch so the full prototype can be consulted on demand.
+
+### What to Leave Out
+A ToLook is about ideas and direction, not a code review of the prototype. The PR stays linked, so do not copy what can be read there:
+- Commit SHAs, diff stats, file-by-file change lists, dependency trees.
+- Nitpicks and trivial findings (a misnamed field, a hard-coded path, a typo, a missing test) that any implementer would notice and fix anyway.
+- Details of how the code drifted since the PR was opened (renamed variables, new flags); "no longer merges cleanly" is enough.
+
+Keep a detail only if it would change *how* someone approaches the problem.
 
 ---
 
@@ -34,16 +42,14 @@ Given a PR number or URL (e.g. `119` or `https://github.com/TarasMazepa/monoapp/
 2. Read key changed files or diff excerpts to understand the prototype mechanism and where the friction occurred.
 
 ### 2. Synthesize & Distill (The "Fresh Eyes" Lens)
-Analyze the PR critically:
-- **Idea**: Formulate a concise 1–2 sentence statement of the desired capability or refactoring.
-- **Context**: Document why the PR was opened, its author/date, the branch name, diff size, and why it was shelved (e.g., merge conflicts, architectural rethink, upstream dependency changes).
+Analyze the PR critically, asking "what would I want to know before starting this from scratch?":
+- **Idea**: A concise 1–2 sentence statement of the desired capability or refactoring.
+- **Context**: Link the PR and branch, and say in a sentence why it was shelved (e.g., stale, architectural rethink, superseded by other work).
 - **Investigation**:
-  - **Prior Art / Spike**: Reference the PR URL (`#<PR>`) and head branch (`<branch>`). Note key files modified and the technical mechanism attempted.
-  - **Friction & Open Questions**: Summarize why the original implementation was not merged (e.g. test failures, breaking changes, excessive coupling).
-  - **Candidate Options for Fresh Eyes**:
-    - *Option A (Fresh Redesign)*: Clean reimplementation using current conventions and architecture.
-    - *Option B (Salvage Spike)*: Rebase and cherry-pick specific files or algorithms from the prototype branch.
-  - **Phased Action Checklist**: Concrete exploration items for when this ToLook is picked up.
+  - **Approach Tried**: One or two sentences on the technical mechanism the prototype used.
+  - **Know-How**: The non-obvious lessons—design tensions, constraints, or pitfalls discovered (e.g., "exporting display strings instead of raw values makes the output unsortable"). Skip anything trivial.
+  - **Direction**: The recommended way forward, plus a real alternative only if one exists.
+  - **Open Questions**: Decisions to make when the ToLook is picked up.
 
 ### 3. Record in `tolooks.md` & Open a New PR
 1. Locate `tolooks.md` in the repository root. If absent, initialize it from [template.md](../template.md).
@@ -55,16 +61,16 @@ Analyze the PR critically:
 ```markdown
 - [ ] **<Next Number>. <Title>**
   - **Idea**: <1–2 sentence statement of what to explore or solve.>
-  - **Context**: Originated from PR [#<PR>](<PR_URL>) on branch `<branch>` (<diff stats>). <Why it was paused/closed, what was learned, and why a fresh approach is warranted.>
+  - **Context**: Originated from PR [#<PR>](<PR_URL>) (branch `<branch>`). <One sentence on why it was shelved.>
   - **Investigation**:
-    - *Prior Art / PR Spike*: PR [#<PR>](<PR_URL>) attempted <summary of approach>. Key files: [`path/to/file`](path/to/file).
-    - *Friction & Lessons*: <Why it stalled: breaking changes, architectural complexity, or superseded APIs>.
-    - *Candidate Options*:
-      - **Option A (Fresh Redesign)**: <Alternative design or modern pattern>.
-      - **Option B (Salvage Prototype)**: <Rebase branch or cherry-pick specific components>.
-    - [ ] <Concrete exploration step or verification item 1>
-    - [ ] <Concrete exploration step or verification item 2>
+    - *Approach Tried*: <1–2 sentences on the mechanism the prototype used.>
+    - *Know-How*: <Non-obvious lessons, constraints, or design tensions discovered.>
+    - *Direction*: <Recommended way forward; mention an alternative only if it is genuinely viable.>
+    - [ ] <Open question or decision to make>
+    - [ ] <Open question or decision to make>
 ```
+
+Aim for a ToLook that fits on one screen; if it grows longer, it is probably restating the PR.
 
 ### 4. Close the Original PR Cleanly (Bidirectional Traceability)
 > [!IMPORTANT]
