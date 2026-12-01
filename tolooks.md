@@ -31,6 +31,17 @@ Exploratory scratchpad for backlog ideas, investigative spikes, architectural in
     - [ ] Inspect and fix the assertion mismatch in `test/cli/about_test.dart`.
     - [ ] Resolve the 2 `flutter analyze` issues in the UI package for Flutter 3.50.0 / Dart 3.14.0.
 
+- [ ] **3. Browser Extension: Custom GitHub Hostnames (GitHub Enterprise) and Popup Code Organization**
+  - **Idea**: Let the browser extension work on self-hosted / GitHub Enterprise instances, not just `github.com`, by letting users register extra hosts with their own API base URL and credentials; split the growing popup into reusable components, hooks, and services along the way.
+  - **Context**: Originated from PR [#446](https://github.com/TarasMazepa/stax/pull/446) (branch `extension-custom-hostnames`), stacked on the since-closed PR #431; open since 2025-01 with no review and no longer merges cleanly. Related: PR [#499](https://github.com/TarasMazepa/stax/pull/499) (fetching the PR list API logic for the PR page) overlaps on the GitHub service layer and should be reconsidered together.
+  - **Investigation**:
+    - *Prior Art*: The popup gained a "Hosts" tab where a user adds `{domain, apiUrl, pat, active}` entries kept in `browser.storage.local`; the API service resolves the active host's `apiUrl` (falling back to `api.github.com`) and the background script hands out that host's PAT instead of the OAuth token. To reach arbitrary hosts the content script was switched to match `<all_urls>` and decides at runtime whether the current host is registered.
+    - *Friction*: Injecting on `<all_urls>` is a large permission/privacy expansion for a niche feature; per-host `permissions.request` only works if hosts are declared as optional host permissions and the request happens directly in a user gesture (not after `await`s). OAuth via `launchWebAuthFlow` needs a client secret for the token exchange, which cannot be kept secret in an extension and is per-instance on Enterprise, hence the fallback to PATs. Host resolution was split between services (some paths still hard-code `api.github.com`) and host matching was a loose substring check, so one source of truth for "current host -> API base + token" is essential.
+    - *Candidate Options*: (a) Declare `optional_host_permissions`, request access per host from the popup click, and register content scripts dynamically (`scripting.registerContentScripts`) only for granted hosts. (b) Keep `github.com` on OAuth (ideally device flow or a backend token exchange, no embedded secret) and support Enterprise via PAT only. (c) Land the popup component/hook/service split as its own small PR first, independent of the hostname feature.
+    - [ ] Is GitHub Enterprise support worth the permission and auth complexity for the extension's current users?
+    - [ ] Where should PATs live (session vs. local storage) and how are they scoped/validated per host?
+    - [ ] How should Firefox (MV2) vs. Chrome (MV3) differences in optional permissions and dynamic content scripts be handled?
+
 ## Resolved Architectural Decisions
 
 *(No resolved architectural decisions recorded yet.)*
