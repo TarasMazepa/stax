@@ -42,6 +42,17 @@ Exploratory scratchpad for backlog ideas, investigative spikes, architectural in
     - [ ] Where should PATs live (session vs. local storage) and how are they scoped/validated per host?
     - [ ] How should Firefox (MV2) vs. Chrome (MV3) differences in optional permissions and dynamic content scripts be handled?
 
+- [ ] **4. Browser Extension: Show the Author's Related PRs on a GitHub PR Page**
+  - **Idea**: When viewing a pull request on GitHub, have the browser extension fetch the PRs related to it (the author's other PRs in the repo, ideally the stack it belongs to) so a follow-up can render them inline on the PR page.
+  - **Context**: Originated from PR [#499](https://github.com/TarasMazepa/stax/pull/499) (branch `feature/fetch-pr-list-api-logic-pr1`), the first of a planned two-PR series (fetch now, render next); open since 2025-02 with no review and no longer merges cleanly. Related: PR [#446](https://github.com/TarasMazepa/stax/pull/446) (custom GitHub hostnames and popup reorganization), already converted into ToLook 3 via [#1492](https://github.com/TarasMazepa/stax/pull/1492); both reshape the same `GitHubService` layer and should be reconsidered together.
+  - **Investigation**:
+    - *Prior Art*: The content script detects `/<owner>/<repo>/pull/<n>` paths, asks the background script for the auth state, and calls a new `GitHubService.getAllPullRequests`, which pages through `search/issues` with `repo:<owner>/<repo> is:pr author:<login>` (100 per page, sorted by update) and only logs the result. The same PR also dropped `redirect_uri` from the OAuth flow and pinned the extension ID with a manifest `key`.
+    - *Friction*: The search API returns issue-shaped items without head/base refs, so it cannot reveal how PRs stack on each other, which is the information stax users actually want; it is also capped at 1,000 results and has a separate, tighter rate limit. Fetching every page on each PR page load is wasteful, and a run-once content script misses GitHub's client-side (Turbo) navigation between pages. Filtering by the *viewer's* login rather than the PR's author shows the wrong list on other people's PRs. Calling the GitHub API straight from the content script mixes token handling into page code, and the OAuth changes were unrelated to fetching PRs.
+    - *Candidate Options*: (a) Build the stack from the current PR outward via the REST pulls API (`pulls?head=` / `pulls?base=` following branch names), fetching only the chain and caching it per repo. (b) Use one GraphQL query for the author's open PRs with `headRefName`/`baseRefName` and derive the stack client-side. In both cases route API calls through the background script and re-run on Turbo navigation events.
+    - [ ] Should the list show the whole stack (parents and children of the current PR) or just the author's open PRs in the repo?
+    - [ ] Where should the rendered list live on the PR page, and how is it kept from breaking when GitHub changes its DOM?
+    - [ ] Should the auth/manifest-key changes be split into their own PR, aligned with the auth direction chosen in ToLook 3?
+
 ## Resolved Architectural Decisions
 
 *(No resolved architectural decisions recorded yet.)*
