@@ -53,6 +53,17 @@ Exploratory scratchpad for backlog ideas, investigative spikes, architectural in
     - [ ] Where should the rendered list live on the PR page, and how is it kept from breaking when GitHub changes its DOM?
     - [ ] Should the auth/manifest-key changes be split into their own PR, aligned with the auth direction chosen in ToLook 3?
 
+- [ ] **5. Distribute stax via Nix (Flake and/or nixpkgs)**
+  - **Idea**: Let Nix users install and run stax (`nix run`, flake input, or `nixpkgs`) with the package kept current automatically on every release, as tracked in issue [#401](https://github.com/TarasMazepa/stax/issues/401).
+  - **Context**: Originated from PR [#675](https://github.com/TarasMazepa/stax/pull/675) (branch `nix`, from a fork), described as a milestone toward #401; open since 2025-05 with review feedback unaddressed and no longer merges cleanly.
+  - **Investigation**:
+    - *Approach Tried*: A root `flake.nix` (via `flake-utils`, pinned `nixos-24.05`) wraps the prebuilt release zips with `fetchzip` per system, reading the version from `VERSION` and embedding per-platform hashes between marker comments; helper scripts prefetch the hashes and splice them in, and a workflow on `VERSION` changes opens a PR with the new hashes.
+    - *Know-How*: Prebuilt-binary hashes can only be computed after the release assets exist, so a flake that reads `VERSION` from the same commit is broken between the version bump and the hash-update PR; the update must hang off the release being published, i.e. live in `release-distribution-trigger.yml` alongside homebrew/chocolatey/docker (as review requested). Releases now ship only `macos-arm`, `linux-x64` and `windows-x64` zips, so the prototype's `x86_64-darwin` target would 404 and `aarch64-linux` is missing. Prebuilt Dart AOT binaries are dynamically linked and may need `autoPatchelfHook` on NixOS, while upstream `nixpkgs` prefers building from source (`buildDartApplication`). The scripts used Bash 4 associative arrays, which the repo's Bash 3.2 rule forbids.
+    - *Direction*: Keep Nix files under a `nix/` folder (like `chocolatey/`), make the hash bump a job in `release-distribution-trigger.yml` mirroring the homebrew update script, and add an install test workflow like `chocolatey-test.yml`. Alternative: skip the in-repo flake and submit a source-built package to `nixpkgs`, letting its update bots track releases.
+    - [ ] In-repo flake (fast, maintained here) vs. upstream `nixpkgs` package (discoverable, maintained by Nix tooling), or both?
+    - [ ] Wrap prebuilt binaries or build from source with `buildDartApplication`?
+    - [ ] Which systems to support, and should `aarch64-linux`/`x86_64-darwin` release zips be added to make that possible?
+
 ## Resolved Architectural Decisions
 
 *(No resolved architectural decisions recorded yet.)*
