@@ -1,4 +1,4 @@
-FROM taras0mazepa/stax-guide-base:0.11.13
+FROM taras0mazepa/stax-guide-base:0.11.14
 
 RUN <<EOF
 touch README.md
