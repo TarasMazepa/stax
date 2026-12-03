@@ -14,6 +14,9 @@ extension ContextGetPullRequestUrl on Context {
         .replaceFirstMapped(RegExp(r'git@(.*):'), (m) => 'https://${m[1]}/');
     if (remoteUrl.isEmpty) return null;
 
-    return '${remoteUrl.substring(0, remoteUrl.length - 4)}/compare/$baseBranch...$currentBranch?expand=1';
+    final repoUrl = remoteUrl.endsWith('.git')
+        ? remoteUrl.substring(0, remoteUrl.length - 4)
+        : remoteUrl;
+    return '$repoUrl/compare/$baseBranch...$currentBranch?expand=1';
   }
 }

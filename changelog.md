@@ -1,3 +1,7 @@
+0.11.14
+
+* stax pr / commit - fixes repository name truncation in PR URL when remote URL does not end with `.git`
+
 0.11.13
 
 * stax extras changelog - fetches changelog from renamed `changelog.md`
