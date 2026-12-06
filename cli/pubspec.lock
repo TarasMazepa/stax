@@ -205,10 +205,10 @@ packages:
     dependency: "direct main"
     description:
       name: monolib_dart
-      sha256: "386831d54c86d53ac619f84795e55421899ef4220fb57ae4a2b5bee8001cfb61"
+      sha256: c0d3f913ffde0072e4de7a2e48bbd319e7b6669014006eb517204895816062ab
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.4"
+    version: "0.1.5"
   node_preamble:
     dependency: transitive
     description:
