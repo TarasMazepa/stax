@@ -26,6 +26,7 @@ To propose changes, updates, or additions to any file in this directory:
 ## Documents in This Directory
 
 - [readme.md](readme.md): Overview and contribution rules for this folder.
+- [scripting/readme.md](scripting/readme.md): Reference guide for single-file TypeScript scripting with Deno + `dax`.
 - [stax/agents.md](stax/agents.md): Explicit Stax instructions for LLMs and autonomous agents (`stax extras agents.md`).
 - [stax/help.md](stax/help.md): Full Stax CLI command and flag reference (`stax help`).
 - [tolooks/readme.md](tolooks/readme.md): The "ToLooks" concept, exploratory scratchpad philosophy, and lifecycle guide.
