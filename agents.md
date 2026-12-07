@@ -32,6 +32,7 @@
 - Match filename, workflow `name:`, and job ID: e.g. file `dart-format.yml` -> `name: dart-format.yml` -> job `dart-format`.
 - Omit step `name` for `uses:` actions or single-line `run:` commands.
 
-## Bash & Scripting
-- Target macOS Bash 3.2 (POSIX tools like `awk` only; no `declare -A`, `mapfile`, or `coproc`).
+## Scripting & Bash
+- Prefer single-file TypeScript on **Deno + `dax`** (`jsr:@david/dax`) over Python, `awk`, or longer/complex `bash` scripts; see [docs/seeded/scripting/readme.md](docs/seeded/scripting/readme.md) for details.
+- Keep only tiny POSIX glue in `bash`, targeting macOS Bash 3.2 (no `declare -A`, `mapfile`, or `coproc`).
 - Scripts must work when invoked from any directory and print any provided commands on separate lines.
