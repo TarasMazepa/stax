@@ -1,51 +1,46 @@
-# Deno + `dax` (TypeScript) Scripting Reference
+# Bun + `dax-sh` (TypeScript) Scripting Reference
 
-Reference guide for writing or rewriting single-file automation scripts in **TypeScript on Deno + `dax` (`jsr:@david/dax`)** instead of Python or complex `bash`/`awk` pipelines.
+Reference guide for writing or rewriting single-file automation scripts in **TypeScript on Bun + `dax-sh`** instead of Python or complex `bash`/`awk` pipelines.
 
-> **When to use**: Tiny 5-line POSIX glue stays in `bash`; permanent, polished CLI tools graduate to **Dart** (`monolib`). Use **Deno + `dax` (TypeScript)** for the middle tier when you need real loops, JSON shaping, HTTP `fetch()`, or clean subprocess piping without `package.json` or `pubspec.yaml` boilerplate.
+> **When to use**: Tiny 5-line POSIX glue stays in `bash`; permanent, polished CLI tools graduate to **Dart** (`monolib`). Use **Bun + `dax-sh` (TypeScript)** for the middle tier when you need real loops, JSON shaping, HTTP `fetch()`, or clean subprocess piping without `package.json` or `pubspec.yaml` boilerplate.
 
 ---
 
 ## 1. Single-File Starter Template
 
 ```ts
-#!/usr/bin/env -S deno run --allow-run --allow-read --allow-env
-import $ from "jsr:@david/dax@0.42.0";
+#!/usr/bin/env bun
+import $ from "dax-sh@0.44.1";
 
 const branch = await $`git branch --show-current`.text();
 const changed = await $`git status --porcelain`.lines();
 
-console.log({ branch, changedCount: changed.filter(Boolean).length });
+console.log({ branch: branch.trim(), changedCount: changed.filter(Boolean).length });
 ```
 
-- **Zero project files**: Drop a single `.ts` file anywhere — no `package.json`, `node_modules`, or `tsconfig.json`.
-- **Inline version pinning**: Pin dependencies directly in `jsr:@david/dax@<version>` (or `npm:` when needed).
+- **Zero project files**: Drop a single `.ts` file anywhere — when no `node_modules` directory is present, `bun run script.ts` automatically installs and caches imported npm packages globally without `package.json` or `tsconfig.json`.
+- **Inline version pinning**: Pin dependencies directly in `import $ from "dax-sh@<version>"` (or other npm packages).
 - **Safe interpolation**: `` $`cmd ${arg}` `` auto-escapes interpolated values against shell injection.
 - **Fluent output**: `.text()`, `.lines()`, `.json()`, `.noThrow()`, `.cwd(dir)`, `.env(map)`.
-- **Minimal permissions**: Grant only the `--allow-run`, `--allow-read`, `--allow-write`, `--allow-net`, `--allow-env` flags the script actually needs (or `--allow-all` for trusted local glue).
+- **Why `dax-sh` over `Bun.$`**: `dax-sh` preserves TTY output and provides `.lines()`, `.json()`, `.noThrow()`, `$.path`, and `$.progress`, whereas `Bun.$` pipes stdout/stderr and lacks `dax` helpers.
 
 ---
 
 ## 2. Verification Before Pushing
 
-Deno includes strict type-checking, formatting, linting, and testing in one binary:
+Bun transpiles TypeScript without type-checking at runtime, so run `tsc` when checking types:
 
 ```bash
-deno check script.ts
-deno fmt --check script.ts
-deno lint script.ts
+bunx tsc --noEmit script.ts
 ```
 
-*(Run `deno fmt script.ts` to auto-format.)*
+*(Note: in directories with a `tsconfig.json`, run `bunx tsc --noEmit` without file arguments.)*
 
 ---
 
 ## 3. GitHub Actions
 
 ```yaml
-- uses: denoland/setup-deno@v2
-  with:
-    deno-version: v2.x
-- run: deno check path/to/script.ts
-- run: deno run --allow-read --allow-run path/to/script.ts
+- uses: oven-sh/setup-bun@v2
+- run: bun run path/to/script.ts
 ```

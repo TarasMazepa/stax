@@ -33,6 +33,6 @@
 - Omit step `name` for `uses:` actions or single-line `run:` commands.
 
 ## Scripting & Bash
-- Prefer single-file TypeScript on **Deno + `dax`** (`jsr:@david/dax`) over Python, `awk`, or longer/complex `bash` scripts; see [docs/seeded/scripting/readme.md](docs/seeded/scripting/readme.md) for details.
+- Prefer single-file TypeScript on **Bun + `dax-sh`** (`dax-sh`) over Python, `awk`, or longer/complex `bash` scripts; see [docs/seeded/scripting/readme.md](docs/seeded/scripting/readme.md) for details.
 - Keep only tiny POSIX glue in `bash`, targeting macOS Bash 3.2 (no `declare -A`, `mapfile`, or `coproc`).
 - Scripts must work when invoked from any directory and print any provided commands on separate lines.
