@@ -31,6 +31,7 @@ To propose changes, updates, or additions to any file in this directory:
 - [stax/help.md](stax/help.md): Full Stax CLI command and flag reference (`stax help`).
 - [tolooks/readme.md](tolooks/readme.md): The "ToLooks" concept, exploratory scratchpad philosophy, and lifecycle guide.
 - [tolooks/template.md](tolooks/template.md): Starter boilerplate template for initializing `tolooks.md` in any repository.
+- [tolooks/tolooks.ts](tolooks/tolooks.ts): Bun script to list, show, and count tags of `tolooks.md` items.
 
 ## Related Seed Files
 

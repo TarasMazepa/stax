@@ -15,7 +15,8 @@
 ## ToLooks
 - Maintain [tolooks.md](tolooks.md) as an exploratory scratchpad for backlog ideas, investigative spikes, architectural inquiries, and future refactors; see [docs/seeded/tolooks/readme.md](docs/seeded/tolooks/readme.md) for details.
 - Record emerging ideas, potential optimizations, and discovered edge cases immediately in [tolooks.md](tolooks.md) to prevent scope creep during active tasks.
-- Structure items with `Idea`, `Context`, and `Investigation` (or checklist).
+- Number every item (`- [ ] **<n>. <Title>**`, unique) and structure it with `Tags`, `Idea`, `Context`, and `Investigation` (or checklist); `Tags` is always the first line under the title, as comma-separated kebab-case words; reuse existing tags (`bun docs/seeded/tolooks/tolooks.ts tags`) before adding new ones.
+- Read [tolooks.md](tolooks.md) selectively with [docs/seeded/tolooks/tolooks.ts](docs/seeded/tolooks/tolooks.ts): `index [tag...]` lists titles and tags, `show <n>...` prints chosen items; read the whole file only when the task needs it.
 - When resolving an item, mark it `[x]` with a concise `Resolution` summary, then prune [tolooks.md](tolooks.md) to keep it focused on active work: delete trivial or self-explanatory entries, and compact non-obvious architectural decisions or rejected alternatives (stripping stale investigation checklists) before moving them to `looked-at.md` (consult `looked-at.md` only when researching past decisions).
 - Convert stalled or exploratory pull requests into ToLooks using [docs/seeded/tolooks/pr-to-tolook/skill.md](docs/seeded/tolooks/pr-to-tolook/skill.md) to preserve insights before closing.
 
