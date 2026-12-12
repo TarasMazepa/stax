@@ -54,7 +54,8 @@ Every item in `tolooks.md` follows a structured template:
 
 ### Active Item (Unresolved)
 ```markdown
-- [ ] **<Number or Slug>. <Title>**
+- [ ] **<Number>. <Title>**
+  - **Tags**: <tag>, <tag>
   - **Idea**: A concise 1–2 sentence statement of what to explore, build, or refactor.
   - **Context**: Why this matters. What triggered the idea? What failure mode, edge case, or friction does this address?
   - **Investigation**: Concrete exploration steps, math/formulas, schema proposals, candidate options with trade-offs, or a phased implementation checklist.
@@ -62,13 +63,30 @@ Every item in `tolooks.md` follows a structured template:
 
 ### Resolved Item
 ```markdown
-- [x] **<Number or Slug>. <Title>**
+- [x] **<Number>. <Title>**
+  - **Tags**: <tag>, <tag>
   - **Status**: Implemented in [`path/to/script.sh`](path/to/script.sh) / PR #123.
   - **Resolution**:
     1. Concise summary of the architectural decision made.
     2. Concrete changes implemented and files touched.
     3. Rationale for why alternative approaches were rejected.
 ```
+
+### Tags & Selective Reading
+
+A busy `tolooks.md` grows to tens of thousands of tokens, and most tasks touch only a handful of its items. Tags let readers find related items without regrouping the file or splitting bodies into separate docs: every item stays listed in one place, in its original order.
+
+- **Format**: Every item is numbered (`**12. <Title>**`; numbers are unique) so `show <n>` can address it. `Tags` is always the first line under the title, as comma-separated kebab-case words (`- **Tags**: cards, data-quality`).
+- **Shared script**: [`tolooks.ts`](tolooks.ts) (Bun, no dependencies) is seeded with this guide, so every repository runs the same tool and improvements land here once:
+  ```sh
+  bun docs/seeded/tolooks/tolooks.ts index              # one line per item: number, state, title, tags
+  bun docs/seeded/tolooks/tolooks.ts index cards ci     # only items carrying any of these tags
+  bun docs/seeded/tolooks/tolooks.ts show 12 31         # full text of chosen items
+  bun docs/seeded/tolooks/tolooks.ts tags               # every tag with its item count
+  ```
+  The index costs a few percent of the full file: read it first, then `show` only the matching items.
+- **No tag registry**: The tag list is derived from the items, not maintained by hand. Run `tags` before tagging and reuse an existing tag, so near-duplicates (`card` vs `cards`) do not split the index.
+- **Keep tags when archiving**: Resolved items moved to `looked-at.md` keep their `Tags` line, so past decisions are searchable the same way.
 
 ---
 
@@ -81,6 +99,7 @@ Rather than hastily hacking conditional branches into production scripts during 
 
 ```markdown
 - [ ] **12. Support Dynamic & Non-Standard Scoring Rules**
+  - **Tags**: scoring, data-quality
   - **Idea**: Dynamically handle non-standard scoring systems (e.g., 3-point win escalations or custom penalty weights) without corrupting default calculation pipelines.
   - **Context**: Upstream data sources introduced events where scoring rules vary by tier. Hardcoded default weights cause reconstructed rankings and tiebreakers to diverge from official leaderboards.
   - **Investigation**:
@@ -93,6 +112,7 @@ When resolved, the item is updated in place to become part of the repository's d
 
 ```markdown
 - [x] **12. Support Dynamic & Non-Standard Scoring Rules**
+  - **Tags**: scoring, data-quality
   - **Status**: Implemented in [`scripts/calculate-standings.sh`](scripts/calculate-standings.sh).
   - **Resolution**:
     1. Added support for optional `customScoring` object in event snapshots; falls back to default scoring when absent.
@@ -104,7 +124,8 @@ When resolved, the item is updated in place to become part of the repository's d
 When evaluating a significant architectural shift (e.g., standardizing toolchain version pinning, replacing brittle CI dependencies, or redesigning storage layouts), a ToLook provides a structured workspace for option comparisons and phased migration plans:
 
 ```markdown
-- [ ] **Unified Toolchain Version Management Across Repositories**
+- [ ] **27. Unified Toolchain Version Management Across Repositories**
+  - **Tags**: ci, toolchain
   - **Idea**: Establish a standardized architecture for pinning, updating, and auditing toolchain versions across projects to eliminate brittle CI steps.
   - **Context**: Multiple repositories currently use conflicting version sources (inline workflow variables, dedicated version files, third-party version managers). Upstream CI runner changes frequently break automated updaters that rely on heavy package managers.
   - **Investigation & Design Blueprint**:
@@ -135,7 +156,7 @@ For autonomous coding agents (such as Antigravity, Claude Code, or Jules), `tolo
 | :--- | :--- | :--- |
 | **Encountering unexpected edge case** | Haphazardly modifies existing code outside task scope, risking breakage. | Records the edge case in `tolooks.md` with context; stays focused on active task. |
 | **Spotting refactoring opportunities** | Begins premature refactoring, expanding PR diffs and stalling delivery. | Notes refactor idea under a new ToLook; keeps PR small and cohesive. |
-| **Session resumption & handoff** | Loses train of thought between turns or after context resets. | Reads `tolooks.md` to instantly regain context on in-flight investigations. |
+| **Session resumption & handoff** | Loses train of thought between turns or after context resets. | Greps the `tolooks.md` index and reads the items tagged for the task to regain context on in-flight investigations. |
 | **Completing an investigation** | Commits code without capturing the rationale for architectural choices. | Marks item `[x]` with a concise `Resolution`; deletes trivial items or moves ADR-worthy ones to `looked-at.md`. |
 
 ---
@@ -176,10 +197,10 @@ Use a **hybrid pruning strategy** when resolving a ToLook (or periodically when 
   - Non-obvious design trade-offs or rationale that future contributors might otherwise question.
   - Rejected alternatives, dead ends, or benchmark findings—so the team and agents do not re-litigate or re-attempt the same approaches later.
   - Subtle domain rules or cross-repository constraints discovered during the spike.
-  - **Compact before archiving**: Strip out stale investigation checklists, intermediate scratch notes, and verbose exploration logs, keeping only the title, `Status` (files/PRs), and a crisp `Resolution` summary so `looked-at.md` stays scannable and high-signal.
+  - **Compact before archiving**: Strip out stale investigation checklists, intermediate scratch notes, and verbose exploration logs, keeping only the title, `Tags`, `Status` (files/PRs), and a crisp `Resolution` summary so `looked-at.md` stays scannable and high-signal.
 
 > [!TIP]
-> **Agent Context Hygiene:** Agents should read `tolooks.md` by default at the start of a task, and only consult `looked-at.md` when researching past decisions or checking whether an approach was previously evaluated.
+> **Agent Context Hygiene:** Agents should check `tolooks.md` by default at the start of a task, through its title-and-tags index (see [Tags & Selective Reading](#tags--selective-reading)) rather than a full read, and only consult `looked-at.md` when researching past decisions or checking whether an approach was previously evaluated.
 
 ---
 
@@ -187,5 +208,6 @@ Use a **hybrid pruning strategy** when resolving a ToLook (or periodically when 
 
 - [template.md](template.md): Clean starter template for `tolooks.md`.
 - [pr-to-tolook/skill.md](pr-to-tolook/skill.md): Skill guide for distilling pull requests into ToLooks.
+- [tolooks.ts](tolooks.ts): Lists, shows, and counts tags of `tolooks.md` items.
 - [../readme.md](../readme.md): Seed folder overview and propagation rules.
 - [../../agents.md](../../agents.md): Root repository agent guidelines and ToLooks rules.

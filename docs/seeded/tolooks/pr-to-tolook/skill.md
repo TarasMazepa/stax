@@ -43,6 +43,7 @@ Given a PR number or URL (e.g. `119` or `https://github.com/TarasMazepa/monoapp/
 
 ### 2. Synthesize & Distill (The "Fresh Eyes" Lens)
 Analyze the PR critically, asking "what would I want to know before starting this from scratch?":
+- **Tags**: One to three comma-separated kebab-case tags; reuse existing ones (`bun docs/seeded/tolooks/tolooks.ts tags`) before adding new ones.
 - **Idea**: A concise 1–2 sentence statement of the desired capability or refactoring.
 - **Context**: Link the PR and branch, and say in a sentence why it was shelved (e.g., stale, architectural rethink, superseded by other work).
 - **Investigation**:
@@ -60,6 +61,7 @@ Analyze the PR critically, asking "what would I want to know before starting thi
 #### Recommended ToLook Schema
 ```markdown
 - [ ] **<Next Number>. <Title>**
+  - **Tags**: <tag>, <tag>
   - **Idea**: <1–2 sentence statement of what to explore or solve.>
   - **Context**: Originated from PR [#<PR>](<PR_URL>) (branch `<branch>`). <One sentence on why it was shelved.>
   - **Investigation**:
