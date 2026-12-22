@@ -9,6 +9,7 @@ jobs:
   ui-flutter-test:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ ubuntu-latest, macos-latest, windows-latest ]
 
@@ -19,6 +20,10 @@ jobs:
         with:
           path: FLUTTER_VERSION
           trim: true
+      # setup-flutter needs unzip, which windows-latest no longer ships; remove once
+      # https://github.com/flutter-actions/setup-flutter/pull/24 is released
+      - if: runner.os == 'Windows'
+        run: choco install unzip -y
       - uses: flutter-actions/setup-flutter@v4
         with:
           cache: true
