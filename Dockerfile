@@ -1,4 +1,4 @@
-FROM taras0mazepa/dart-fastlane:3.14.2 AS build
+FROM taras0mazepa/dart-fastlane:3.14.4 AS build
 
 WORKDIR /stax
 COPY cli .
