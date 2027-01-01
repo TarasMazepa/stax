@@ -22,7 +22,7 @@ console.log({ branch: branch.trim(), changedCount: changed.filter(Boolean).lengt
 - **Inline version pinning**: Pin dependencies directly in `import $ from "dax-sh@<version>"` (or other npm packages).
 - **Safe interpolation**: `` $`cmd ${arg}` `` auto-escapes interpolated values against shell injection.
 - **Fluent output**: `.text()`, `.lines()`, `.json()`, `.noThrow()`, `.cwd(dir)`, `.env(map)`.
-- **Paths**: build them with `$.path` (`$.path(import.meta.dirname).join("..", "data.json")`) and read, write, make and remove through the result (`.readText()`, `.writeJson(value)`, `.mkdir()`, `.remove()`), instead of `node:path` and `node:fs`. Two things it lacks: a temporary folder (`mkdtemp` from `node:fs/promises`) and a search through sub-folders (`Bun.Glob`). A script kept free of dependencies, like [`tolooks.ts`](../tolooks/tolooks.ts), can't import `dax-sh` and stays on Node's.
+- **Paths**: build them with `$.path` (`$.path(import.meta.dirname).join("..", "data.json")`) and read, write, make and remove through the result (`.readText()`, `.writeJson(value)`, `.mkdir()`, `.remove()`), instead of `node:path` and `node:fs`. Two things it lacks: a temporary folder (`mkdtemp` from `node:fs/promises`) and a search through sub-folders (`Bun.Glob`).
 - **Why `dax-sh` over `Bun.$`**: `dax-sh` preserves TTY output and provides `.lines()`, `.json()`, `.noThrow()`, `$.path`, and `$.progress`, whereas `Bun.$` pipes stdout/stderr and lacks `dax` helpers.
 
 ---

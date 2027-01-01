@@ -2,8 +2,7 @@
 // Read tolooks.md selectively: list items with their tags, show chosen items, count tags.
 // Seeded from repository-seed (docs/seeded/tolooks/readme.md); propose changes there.
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import $ from "dax-sh@0.44.1";
 
 const USAGE = `Usage: bun docs/seeded/tolooks/tolooks.ts <command>
 
@@ -14,7 +13,7 @@ Commands:
   tags            Every tag with its item count.`;
 
 // This file lives at <root>/docs/seeded/tolooks/tolooks.ts.
-const FILE = resolve(import.meta.dir, "../../../tolooks.md");
+const FILE = $.path(import.meta.dirname).join("..", "..", "..", "tolooks.md");
 
 const ITEM = /^- \[([ x])\] \*\*(\d+)\.\s+(.+?)\*\*/;
 const TAGS = /^ {2}- \*\*Tags\*\*:(.*)$/;
@@ -40,7 +39,7 @@ function parseItems(markdown: string): Item[] {
 }
 
 const [command, ...args] = Bun.argv.slice(2);
-const items = parseItems(readFileSync(FILE, "utf8"));
+const items = parseItems(FILE.readTextSync());
 
 if (command === "index") {
   for (const item of items) {
