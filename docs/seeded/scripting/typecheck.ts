@@ -70,7 +70,8 @@ async function typecheck(folders: string[]): Promise<boolean> {
       }),
       ...copies.map((copy) => writeCopy(dir, copy)),
     ]);
-    const { code } = await $`bun run --silent tsc --pretty false`.cwd(dir)
+    const { code } = await $`bun run --silent tsc --pretty false`
+      .cwd(dir)
       .noThrow();
     return code === 0;
   } finally {
@@ -149,7 +150,7 @@ try {
     console.log("Usage: bun docs/seeded/scripting/typecheck.ts [folder...]");
     process.exit(folders.includes("--help") || folders.includes("-h") ? 0 : 1);
   }
-  if (!await typecheck(folders.length > 0 ? folders : ["scripts"])) {
+  if (!(await typecheck(folders.length > 0 ? folders : ["scripts"]))) {
     process.exit(1);
   }
   console.log("No type errors.");

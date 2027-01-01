@@ -18,7 +18,13 @@ const FILE = $.path(import.meta.dirname).join("..", "..", "..", "tolooks.md");
 const ITEM = /^- \[([ x])\] \*\*(\d+)\.\s+(.+?)\*\*/;
 const TAGS = /^ {2}- \*\*Tags\*\*:(.*)$/;
 
-type Item = { id: string; done: boolean; title: string; tags: string[]; text: string };
+type Item = {
+  id: string;
+  done: boolean;
+  title: string;
+  tags: string[];
+  text: string;
+};
 
 function parseItems(markdown: string): Item[] {
   const items: Item[] = [];
@@ -31,7 +37,12 @@ function parseItems(markdown: string): Item[] {
       id: number,
       done: state === "x",
       title,
-      tags: tagLine ? tagLine[1].split(",").map((tag) => tag.trim()).filter(Boolean) : [],
+      tags: tagLine
+        ? tagLine[1]
+            .split(",")
+            .map((tag) => tag.trim())
+            .filter(Boolean)
+        : [],
       text: block.trimEnd(),
     });
   }
@@ -43,16 +54,24 @@ const items = parseItems(FILE.readTextSync());
 
 if (command === "index") {
   for (const item of items) {
-    if (args.length > 0 && !item.tags.some((tag) => args.includes(tag))) continue;
+    if (args.length > 0 && !item.tags.some((tag) => args.includes(tag)))
+      continue;
     const tags = item.tags.length > 0 ? ` | ${item.tags.join(", ")}` : "";
     console.log(`${item.id} [${item.done ? "x" : " "}] ${item.title}${tags}`);
   }
 } else if (command === "show") {
-  console.log(items.filter((item) => args.includes(item.id)).map((item) => item.text).join("\n\n"));
+  console.log(
+    items
+      .filter((item) => args.includes(item.id))
+      .map((item) => item.text)
+      .join("\n\n"),
+  );
 } else if (command === "tags") {
   const counts = new Map<string, number>();
-  for (const tag of items.flatMap((item) => item.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-  for (const [tag, count] of [...counts].sort((a, b) => b[1] - a[1])) console.log(`${count} ${tag}`);
+  for (const tag of items.flatMap((item) => item.tags))
+    counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  for (const [tag, count] of [...counts].sort((a, b) => b[1] - a[1]))
+    console.log(`${count} ${tag}`);
 } else {
   console.error(USAGE);
   process.exit(2);
