@@ -89,13 +89,25 @@ const minLines = Number(text);
 
 ## 5. Verification Before Pushing
 
-Bun transpiles TypeScript without type-checking at runtime, so run `tsc` when checking types:
+Bun transpiles TypeScript without type-checking at runtime, so check the types with [typecheck.ts](typecheck.ts), which runs `tsc` (`strict`, `noUnusedLocals`) over every script of the repository:
 
 ```bash
-bunx tsc --noEmit script.ts
+bun docs/seeded/scripting/typecheck.ts            # the scripts/ folder
+bun docs/seeded/scripting/typecheck.ts tools bin  # other folders, relative to the repository root
 ```
 
-*(Note: in directories with a `tsconfig.json`, run `bunx tsc --noEmit` without file arguments.)*
+- **No project files**: it works on a copy in a temporary folder, so the repository gets no `node_modules`, `package.json` or `tsconfig.json`.
+- **Versioned imports**: `tsc` does not know `"dax-sh@0.44.1"`; the copy imports `"dax-sh"` and that version is installed. Two scripts that pin different versions of one package are reported as an error.
+- **Only the folders named**: the copy holds their `.ts` files and nothing else, so a script that imports from a folder left out, or imports a JSON file, gets "Cannot find module". Name the folders that import from one another in one run, not a sub-folder alone, and read JSON at run time (`await Bun.file(path).json()`).
+- **In CI**: run it on pull requests that change a script.
+
+```yaml
+- uses: actions/checkout@v7
+- uses: oven-sh/setup-bun@v2
+- run: bun docs/seeded/scripting/typecheck.ts
+```
+
+For one file outside a repository, `bunx tsc --noEmit script.ts` still works when its imports have no versions.
 
 ---
 
