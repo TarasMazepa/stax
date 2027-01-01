@@ -77,7 +77,7 @@ Every item in `tolooks.md` follows a structured template:
 A busy `tolooks.md` grows to tens of thousands of tokens, and most tasks touch only a handful of its items. Tags let readers find related items without regrouping the file or splitting bodies into separate docs: every item stays listed in one place, in its original order.
 
 - **Format**: Every item is numbered (`**12. <Title>**`; numbers are unique) so `show <n>` can address it. `Tags` is always the first line under the title, as comma-separated kebab-case words (`- **Tags**: cards, data-quality`).
-- **Shared script**: [`tolooks.ts`](tolooks.ts) (Bun, no dependencies) is seeded with this guide, so every repository runs the same tool and improvements land here once:
+- **Shared script**: [`tolooks.ts`](tolooks.ts) (Bun + `dax-sh`) is seeded with this guide, so every repository runs the same tool and improvements land here once:
   ```sh
   bun docs/seeded/tolooks/tolooks.ts index              # one line per item: number, state, title, tags
   bun docs/seeded/tolooks/tolooks.ts index cards ci     # only items carrying any of these tags

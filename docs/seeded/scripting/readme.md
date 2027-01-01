@@ -22,7 +22,7 @@ console.log({ branch: branch.trim(), changedCount: changed.filter(Boolean).lengt
 - **Inline version pinning**: Pin dependencies directly in `import $ from "dax-sh@<version>"` (or other npm packages).
 - **Safe interpolation**: `` $`cmd ${arg}` `` auto-escapes interpolated values against shell injection.
 - **Fluent output**: `.text()`, `.lines()`, `.json()`, `.noThrow()`, `.cwd(dir)`, `.env(map)`.
-- **Paths**: build them with `$.path` (`$.path(import.meta.dirname).join("..", "data.json")`) and read, write, make and remove through the result (`.readText()`, `.writeJson(value)`, `.mkdir()`, `.remove()`), instead of `node:path` and `node:fs`. Two things it lacks: a temporary folder (`mkdtemp` from `node:fs/promises`) and a search through sub-folders (`Bun.Glob`). A script kept free of dependencies, like [`tolooks.ts`](../tolooks/tolooks.ts), can't import `dax-sh` and stays on Node's.
+- **Paths**: build them with `$.path` (`$.path(import.meta.dirname).join("..", "data.json")`) and read, write, make and remove through the result (`.readText()`, `.writeJson(value)`, `.mkdir()`, `.remove()`), instead of `node:path` and `node:fs`. Two things it lacks: a temporary folder (`mkdtemp` from `node:fs/promises`) and a search through sub-folders (`Bun.Glob`).
 - **Why `dax-sh` over `Bun.$`**: `dax-sh` preserves TTY output and provides `.lines()`, `.json()`, `.noThrow()`, `$.path`, and `$.progress`, whereas `Bun.$` pipes stdout/stderr and lacks `dax` helpers.
 
 ---
@@ -89,13 +89,25 @@ const minLines = Number(text);
 
 ## 5. Verification Before Pushing
 
-Bun transpiles TypeScript without type-checking at runtime, so run `tsc` when checking types:
+Bun transpiles TypeScript without type-checking at runtime, so check the types with [typecheck.ts](typecheck.ts), which runs `tsc` (`strict`, `noUnusedLocals`) over every script of the repository:
 
 ```bash
-bunx tsc --noEmit script.ts
+bun docs/seeded/scripting/typecheck.ts            # the scripts/ folder
+bun docs/seeded/scripting/typecheck.ts tools bin  # other folders, relative to the repository root
 ```
 
-*(Note: in directories with a `tsconfig.json`, run `bunx tsc --noEmit` without file arguments.)*
+- **No project files**: it works on a copy in a temporary folder, so the repository gets no `node_modules`, `package.json` or `tsconfig.json`.
+- **Versioned imports**: `tsc` does not know `"dax-sh@0.44.1"`; the copy imports `"dax-sh"` and that version is installed. Two scripts that pin different versions of one package are reported as an error.
+- **Only the folders named**: the copy holds their `.ts` files and nothing else, so a script that imports from a folder left out, or imports a JSON file, gets "Cannot find module". Name the folders that import from one another in one run, not a sub-folder alone, and read JSON at run time (`await Bun.file(path).json()`).
+- **In CI**: run it on pull requests that change a script.
+
+```yaml
+- uses: actions/checkout@v7
+- uses: oven-sh/setup-bun@v2
+- run: bun docs/seeded/scripting/typecheck.ts
+```
+
+For one file outside a repository, `bunx tsc --noEmit script.ts` still works when its imports have no versions.
 
 ---
 
