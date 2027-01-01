@@ -37,3 +37,4 @@
 - Prefer single-file TypeScript on **Bun + `dax-sh`** (`dax-sh`) over Python, `awk`, or longer/complex `bash` scripts; see [docs/seeded/scripting/readme.md](docs/seeded/scripting/readme.md) for details.
 - Keep only tiny POSIX glue in `bash`, targeting macOS Bash 3.2 (no `declare -A`, `mapfile`, or `coproc`).
 - Scripts must work when invoked from any directory and print any provided commands on separate lines.
+- In a repository with a root `.prettierrc`, always run `bun docs/seeded/scripting/format.ts` prior to pushing TypeScript.

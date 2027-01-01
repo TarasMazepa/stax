@@ -109,6 +109,26 @@ bun docs/seeded/scripting/typecheck.ts tools bin  # other folders, relative to t
 
 For one file outside a repository, `bunx tsc --noEmit script.ts` still works when its imports have no versions.
 
+Format the scripts with [format.ts](format.ts), which runs Prettier over the `.ts` files of the folders it is given:
+
+```bash
+bun docs/seeded/scripting/format.ts                    # formats the scripts/ folder and names the files it changed
+bun docs/seeded/scripting/format.ts --check            # writes nothing; exits 1 when a file isn't formatted
+bun docs/seeded/scripting/format.ts --check tools bin  # other folders, relative to the repository root
+```
+
+- **One version**: Prettier's version is set in the script, so every repository formats the same way. It runs through `bunx`, so there is nothing to install and no `package.json`.
+- **The repository's settings**: a `.prettierrc` at the root, for example `printWidth: 120`. Without one Prettier's defaults apply (80 columns).
+- **Tagged templates**: Prettier also formats the text inside `html`, `css`, `graphql` and `markdown` tagged templates, which changes what a script that builds such text puts out. `embeddedLanguageFormatting: "off"` in `.prettierrc` leaves the templates as written.
+- **Adopting it**: add the `.prettierrc` and the files as the script leaves them in a pull request of their own, with nothing else in it.
+- **In CI**: run it with `--check` on pull requests that change a script.
+
+```yaml
+- uses: actions/checkout@v7
+- uses: oven-sh/setup-bun@v2
+- run: bun docs/seeded/scripting/format.ts --check
+```
+
 ---
 
 ## 6. GitHub Actions
