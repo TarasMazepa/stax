@@ -26,6 +26,7 @@ To propose changes, updates, or additions to any file in this directory:
 ## Documents in This Directory
 
 - [readme.md](readme.md): Overview and contribution rules for this folder.
+- [scripting/format.ts](scripting/format.ts): Bun script to format a repository's TypeScript scripts with Prettier, or check that they are formatted.
 - [scripting/readme.md](scripting/readme.md): Reference guide for single-file TypeScript scripting with Bun + `dax-sh`.
 - [scripting/typecheck.ts](scripting/typecheck.ts): Bun script to type-check a repository's single-file TypeScript scripts with `tsc`.
 - [stax/agents.md](stax/agents.md): Explicit Stax instructions for LLMs and autonomous agents (`stax extras agents.md`).
